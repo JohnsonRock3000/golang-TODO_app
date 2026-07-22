@@ -1,7 +1,6 @@
 package core_http_server
 
 import (
-	"fmt"
 	"net/http"
 )
 
@@ -26,9 +25,31 @@ func NewAPIVersionRouter(apiVersion ApiVersion) *APIVersionRouter {
 }
 
 func (r *APIVersionRouter) RegisterRoutes(routes ...Route) {
-	for _, route := range routes {
-		pattern := fmt.Sprintf("%s %s", route.Method, route.Path)
+	// build map[path]map[method]handler
+	byPath := make(map[string]map[string]http.HandlerFunc)
 
-		r.Handle(pattern, route.Handler)
+	for _, route := range routes {
+		path := route.Path
+		if len(path) == 0 || path[0] != '/' {
+			path = "/" + path
+		}
+
+		if _, ok := byPath[path]; !ok {
+			byPath[path] = make(map[string]http.HandlerFunc)
+		}
+		byPath[path][route.Method] = route.Handler
+	}
+
+	// register one handler per path that dispatches by method
+	for path, methods := range byPath {
+		handler := http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			if h, ok := methods[req.Method]; ok {
+				h(w, req)
+				return
+			}
+			w.WriteHeader(http.StatusMethodNotAllowed)
+		})
+
+		r.ServeMux.Handle(path, handler)
 	}
 }

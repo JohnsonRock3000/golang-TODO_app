@@ -78,6 +78,7 @@ func Trace() Middleware {
 			befor := time.Now()
 			log.Debug(
 				">>> incoming HTTP request",
+				zap.String("http method:", r.Method),
 				zap.Time("time", time.Now().UTC()),
 			)
 
