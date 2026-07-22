@@ -8,8 +8,11 @@ import (
 	"syscall"
 
 	core_logger "github.com/JohnsonRock3000/golang-TODO_app/internal/core/logger"
+	core_pgx_pool "github.com/JohnsonRock3000/golang-TODO_app/internal/core/repository/postgres/pool/pgx"
 	core_http_middleware "github.com/JohnsonRock3000/golang-TODO_app/internal/core/transport/http/middleware"
 	core_http_server "github.com/JohnsonRock3000/golang-TODO_app/internal/core/transport/http/server"
+	users_postgres_repository "github.com/JohnsonRock3000/golang-TODO_app/internal/features/users/repository/postgres"
+	user_service "github.com/JohnsonRock3000/golang-TODO_app/internal/features/users/service"
 	users_transport_http "github.com/JohnsonRock3000/golang-TODO_app/internal/features/users/transport/http"
 	"go.uber.org/zap"
 )
@@ -28,23 +31,34 @@ func main() {
 	}
 	defer logger.Close()
 
-	logger.Debug("Starting ToDo aplication!")
+	logger.Debug("Initializing postgres connection pool")
 
-	usersTransportHTTP := users_transport_http.NewUsersHTTPHandler(nil)
-	usersRoutes := usersTransportHTTP.Routes()
+	pool, err := core_pgx_pool.NewPool(
+		ctx, core_pgx_pool.NewConfigMust(),
+	)
+	if err != nil {
+		logger.Fatal("failed to init postgres connection pool", zap.Error(err))
+	}
+	defer pool.Close()
 
-	apiVersionRouter := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
-	apiVersionRouter.RegisterRoutes(usersRoutes...)
+	logger.Debug("Initializing feature", zap.String("feature", "users"))
+	usersRepository := users_postgres_repository.NewUsersRepository(pool)
+	usersService := user_service.NewUsersService(usersRepository)
+	usersTransportHTTP := users_transport_http.NewUsersHTTPHandler(usersService)
 
+	logger.Debug("Initializing HTTP server")
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
 		logger,
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
-		core_http_middleware.Panic(),
 		core_http_middleware.Trace(),
+		core_http_middleware.Panic(),
 	)
-	httpServer.RegisterAPIRouters(apiVersionRouter)
+
+	apiVersionRouterv1 := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
+	apiVersionRouterv1.RegisterRoutes(usersTransportHTTP.Routes()...)
+	httpServer.RegisterAPIRouters(apiVersionRouterv1)
 
 	if err := httpServer.Run(ctx); err != nil {
 		logger.Error("HTTP server run error", zap.Error(err))
