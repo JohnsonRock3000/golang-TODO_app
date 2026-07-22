@@ -1,7 +1,10 @@
 package core_http_server
 
 import (
+	"fmt"
 	"net/http"
+
+	core_http_middleware "github.com/JohnsonRock3000/golang-TODO_app/internal/core/transport/http/middleware"
 )
 
 type ApiVersion string
@@ -15,41 +18,31 @@ var (
 type APIVersionRouter struct {
 	*http.ServeMux
 	apiVersion ApiVersion
+	middleware []core_http_middleware.Middleware
 }
 
-func NewAPIVersionRouter(apiVersion ApiVersion) *APIVersionRouter {
+func NewAPIVersionRouter(
+	apiVersion ApiVersion,
+	middleware ...core_http_middleware.Middleware,
+) *APIVersionRouter {
 	return &APIVersionRouter{
 		ServeMux:   http.NewServeMux(),
 		apiVersion: apiVersion,
+		middleware: middleware,
 	}
 }
 
 func (r *APIVersionRouter) RegisterRoutes(routes ...Route) {
-	// build map[path]map[method]handler
-	byPath := make(map[string]map[string]http.HandlerFunc)
-
 	for _, route := range routes {
-		path := route.Path
-		if len(path) == 0 || path[0] != '/' {
-			path = "/" + path
-		}
+		pattern := fmt.Sprintf("%s %s", route.Method, route.Path)
 
-		if _, ok := byPath[path]; !ok {
-			byPath[path] = make(map[string]http.HandlerFunc)
-		}
-		byPath[path][route.Method] = route.Handler
+		r.Handle(pattern, route.WithMidleware())
 	}
+}
 
-	// register one handler per path that dispatches by method
-	for path, methods := range byPath {
-		handler := http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-			if h, ok := methods[req.Method]; ok {
-				h(w, req)
-				return
-			}
-			w.WriteHeader(http.StatusMethodNotAllowed)
-		})
-
-		r.ServeMux.Handle(path, handler)
-	}
+func (r *APIVersionRouter) WithMiddleware() http.Handler {
+	return core_http_middleware.ChainMiddleware(
+		r,
+		r.middleware...,
+	)
 }

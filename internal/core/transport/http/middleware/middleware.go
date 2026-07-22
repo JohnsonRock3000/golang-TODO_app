@@ -4,7 +4,7 @@ import "net/http"
 
 type Middleware func(http.Handler) http.Handler
 
-func CheinMiddleware(
+func ChainMiddleware(
 	h http.Handler,
 	m ...Middleware,
 ) http.Handler {
