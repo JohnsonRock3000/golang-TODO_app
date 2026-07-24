@@ -1,8 +1,8 @@
 package core_http_server
 
 import (
-	"fmt"
 	"net/http"
+	"strings"
 
 	core_http_middleware "github.com/JohnsonRock3000/golang-TODO_app/internal/core/transport/http/middleware"
 )
@@ -33,10 +33,41 @@ func NewAPIVersionRouter(
 }
 
 func (r *APIVersionRouter) RegisterRoutes(routes ...Route) {
-	for _, route := range routes {
-		pattern := fmt.Sprintf("%s %s", route.Method, route.Path)
+	// group routes by normalized path (handle path parameters like /items/{id} -> /items/)
+	byPath := make(map[string]map[string]http.Handler)
 
-		r.Handle(pattern, route.WithMidleware())
+	for _, route := range routes {
+		path := route.Path
+		if len(path) == 0 || path[0] != '/' {
+			path = "/" + path
+		}
+
+		// if contains parameter like {id}, use prefix until '{' and ensure trailing slash
+		if idx := strings.Index(path, "{"); idx != -1 {
+			path = path[:idx]
+			if !strings.HasSuffix(path, "/") {
+				path += "/"
+			}
+		}
+
+		if _, ok := byPath[path]; !ok {
+			byPath[path] = make(map[string]http.Handler)
+		}
+
+		// apply route-specific middleware around handler
+		h := route.WithMidleware()
+		byPath[path][route.Method] = h
+	}
+
+	// register one handler per normalized path that dispatches by method
+	for path, methods := range byPath {
+		r.Handle(path, http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			if h, ok := methods[req.Method]; ok {
+				h.ServeHTTP(w, req)
+				return
+			}
+			w.WriteHeader(http.StatusMethodNotAllowed)
+		}))
 	}
 }
 

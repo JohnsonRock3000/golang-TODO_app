@@ -6,18 +6,28 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	core_logger "github.com/JohnsonRock3000/golang-TODO_app/internal/core/logger"
 	core_pgx_pool "github.com/JohnsonRock3000/golang-TODO_app/internal/core/repository/postgres/pool/pgx"
 	core_http_middleware "github.com/JohnsonRock3000/golang-TODO_app/internal/core/transport/http/middleware"
 	core_http_server "github.com/JohnsonRock3000/golang-TODO_app/internal/core/transport/http/server"
+	tasks_postgres_repository "github.com/JohnsonRock3000/golang-TODO_app/internal/features/tasks/repository/postgres"
+	tasks_service "github.com/JohnsonRock3000/golang-TODO_app/internal/features/tasks/service"
+	tasks_transport_http "github.com/JohnsonRock3000/golang-TODO_app/internal/features/tasks/transport/http"
 	users_postgres_repository "github.com/JohnsonRock3000/golang-TODO_app/internal/features/users/repository/postgres"
 	user_service "github.com/JohnsonRock3000/golang-TODO_app/internal/features/users/service"
 	users_transport_http "github.com/JohnsonRock3000/golang-TODO_app/internal/features/users/transport/http"
 	"go.uber.org/zap"
 )
 
+var (
+	timeZone = time.UTC
+)
+
 func main() {
+	time.Local = timeZone
+
 	ctx, cancel := signal.NotifyContext(
 		context.Background(),
 		syscall.SIGINT, syscall.SIGTERM,
@@ -30,6 +40,8 @@ func main() {
 		os.Exit(1)
 	}
 	defer logger.Close()
+
+	logger.Debug("application time zone", zap.Any("zone", timeZone))
 
 	logger.Debug("Initializing postgres connection pool")
 
@@ -46,6 +58,11 @@ func main() {
 	usersService := user_service.NewUsersService(usersRepository)
 	usersTransportHTTP := users_transport_http.NewUsersHTTPHandler(usersService)
 
+	logger.Debug("Initializing feature", zap.String("feature", "tasks"))
+	tasksRepository := tasks_postgres_repository.NewTaskRepository(pool)
+	tasksService := tasks_service.NewTasksService(tasksRepository)
+	tasksTransportHTTP := tasks_transport_http.NewTasksHTTPHandler(tasksService)
+
 	logger.Debug("Initializing HTTP server")
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
@@ -58,6 +75,7 @@ func main() {
 
 	apiVersionRouterv1 := core_http_server.NewAPIVersionRouter(core_http_server.ApiVersion1)
 	apiVersionRouterv1.RegisterRoutes(usersTransportHTTP.Routes()...)
+	apiVersionRouterv1.RegisterRoutes(tasksTransportHTTP.Routes()...)
 	httpServer.RegisterAPIRouters(apiVersionRouterv1)
 
 	if err := httpServer.Run(ctx); err != nil {
