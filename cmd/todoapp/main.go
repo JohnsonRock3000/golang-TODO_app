@@ -23,8 +23,15 @@ import (
 	user_service "github.com/JohnsonRock3000/golang-TODO_app/internal/features/users/service"
 	users_transport_http "github.com/JohnsonRock3000/golang-TODO_app/internal/features/users/transport/http"
 	"go.uber.org/zap"
+
+	_ "github.com/JohnsonRock3000/golang-TODO_app/docs"
 )
 
+// @title       Golang Todo API
+// @wersion     1.0
+// @description Todo Application REST-API schema
+// @host        localhost:5050
+// @BasePath    /api/v1
 func main() {
 	cfg := core_config.NewConfigMust()
 	time.Local = cfg.TimeZone
@@ -73,6 +80,7 @@ func main() {
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
 		logger,
+		core_http_middleware.CORS(),
 		core_http_middleware.RequestID(),
 		core_http_middleware.Logger(logger),
 		core_http_middleware.Trace(),
@@ -84,6 +92,8 @@ func main() {
 	apiVersionRouterv1.RegisterRoutes(tasksTransportHTTP.Routes()...)
 	apiVersionRouterv1.RegisterRoutes(statisticsTransportHTTP.Routes()...)
 	httpServer.RegisterAPIRouters(apiVersionRouterv1)
+
+	httpServer.RegisterSwagger()
 
 	if err := httpServer.Run(ctx); err != nil {
 		logger.Error("HTTP server run error", zap.Error(err))

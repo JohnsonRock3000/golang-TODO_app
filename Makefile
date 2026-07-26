@@ -12,8 +12,8 @@ env-down:
 env-cleanup:
 	@read -p "Очисть все volume файлы окружения? Опасность утери данных. [y/N]: " ans; \
 	if [ "$$ans" = "y" ] || [ "$$ans" = "Y" ]; then \
-		docker compose down todoapp-postgres port-forwarder && \
-		sudo rm -rf ${PROJECT_ROOT}/out/pgdata && \
+		docker compose down todoapp todoapp-postgres port-forwarder && \
+		rm -rf ${PROJECT_ROOT}/out/pgdata || sudo rm -rf ${PROJECT_ROOT}/out/pgdata && \
 		echo "Файлы окружения очищены"; \
 	else \
 		echo "Команда отменена"; \
@@ -72,6 +72,14 @@ todoapp-deploy:
 
 todoapp-undeploy:
 	@docker compose down todoapp
+
+swagger-gen:
+	@docker compose run --rm swagger \
+		init \
+		-g cmd/todoapp/main.go \
+		-o docs \
+		--parseInternal \
+		--parseDependency
 
 ps:
 	@docker compose ps
