@@ -14,7 +14,7 @@ type TaskDTOResponse struct {
 	Completed   bool       `json:"completed"     example:"false"`
 	CreatedAt   time.Time  `json:"created_at"    example:"2026-02-26T10:30:00Z"`
 	CompletedAt *time.Time `json:"complete_at"   example:"null"`
-	AutorUserID int        `json:"autor_user_id" example:"5"`
+	AutorUserID int        `json:"author_user_id" example:"5"`
 }
 
 func taskDTOFromDomain(task domain.Task) TaskDTOResponse {

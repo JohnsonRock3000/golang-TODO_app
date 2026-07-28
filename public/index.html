@@ -1,29 +1,1164 @@
 <!DOCTYPE html>
+<html lang="ru" data-theme="light">
 
-<html>
 <head>
-    <meta charset="UTF-8">
-    <title>
-        Мой фронтенд
-    </title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TodoApp</title>
+    <style>
+        :root,
+        html[data-theme="light"] {
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --surface-alt: #f0f4fb;
+            --text: #1f2937;
+            --text-muted: #6b7280;
+            --accent: #2563eb;
+            --accent-strong: #1d4ed8;
+            --border: #e2e8f0;
+            --shadow: 0 12px 40px rgba(15, 23, 42, 0.08);
+            --modal-bg: #ffffff;
+            --modal-border: #cbd5e1;
+            --input-bg: #f8fafc;
+            --input-border: #cbd5e1;
+        }
+
+        html[data-theme="dark"] {
+            --bg: #0b0f19;
+            --surface: #111827;
+            --surface-alt: #1f2937;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(148, 163, 184, 0.15);
+            --accent: #2563eb;
+            --accent-strong: #1d4ed8;
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            --modal-bg: #151d30;
+            --modal-border: #334155;
+            --input-bg: #0f172a;
+            --input-border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        button,
+        select,
+        input,
+        textarea {
+            font: inherit;
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .brand {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+            display: grid;
+            place-items: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .nav-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 6px;
+        }
+
+        .nav-item {
+            border-radius: 12px;
+            padding: 10px 14px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            background: #e0edff;
+            color: #2563eb;
+        }
+
+        html[data-theme="dark"] .nav-item.active {
+            background: rgba(37, 99, 235, 0.2);
+            color: #60a5fa;
+        }
+
+        .nav-item:hover:not(.active) {
+            background: var(--surface-alt);
+            color: var(--text);
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        /* --- TOGGLE SWITCH --- */
+        .theme-toggle {
+            margin-top: auto;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 10px 14px;
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            width: 100%;
+            user-select: none;
+        }
+
+        .theme-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .theme-icon {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .toggle-checkbox {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-slider {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            background-color: var(--accent);
+            border-radius: 999px;
+            transition: background-color 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .switch-slider::before {
+            content: "";
+            position: absolute;
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            top: 3px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            transition: transform 0.25s ease;
+        }
+
+        html[data-theme="dark"] .switch-slider {
+            background-color: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        html[data-theme="dark"] .switch-slider::before {
+            transform: translateX(18px);
+            background-color: #94a3b8;
+        }
+
+        /* --- CONTENT AREA --- */
+        .content {
+            padding: 32px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .top-filter-bar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .filter-item select,
+        .filter-item input {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+        }
+
+        .button {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .button.primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .button.primary:hover {
+            background: var(--accent-strong);
+        }
+
+        .button.secondary {
+            background: var(--surface-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .button.secondary:hover {
+            background: var(--border);
+        }
+
+        .button.danger-light {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+        }
+
+        html[data-theme="dark"] .button.danger-light {
+            background: rgba(220, 38, 38, 0.2);
+            color: #fca5a5;
+            border-color: rgba(220, 38, 38, 0.4);
+        }
+
+        /* --- USERS GRID (ФОТО 1) --- */
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .user-card-v2 {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+        }
+
+        .user-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .user-name-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .user-phone-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .user-badges {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .pill-badge {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .user-card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 16px;
+            border-top: 1px dashed var(--border);
+        }
+
+        /* --- TASKS LIST (ФОТО 3) --- */
+        .tasks-list-v2 {
+            display: grid;
+            gap: 12px;
+        }
+
+        .task-item-v2 {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .task-item-v2.completed {
+            opacity: 0.75;
+        }
+
+        .task-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .task-checkbox-custom {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            margin-top: 2px;
+            display: grid;
+            place-items: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .task-checkbox-custom.checked {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .task-main-info {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .task-title-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .task-desc-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .task-tags-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+
+        .task-tag {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .task-tag.status-working {
+            background: #fef3c7;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+
+        html[data-theme="dark"] .task-tag.status-working {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .task-right-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--surface-alt);
+            color: var(--text);
+        }
+
+        /* --- STATISTICS (ФОТО 4) --- */
+        .stats-grid-v2 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card-v2 {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .stat-icon-box {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+        }
+
+        .stat-icon-blue { background: #dbeafe; color: #2563eb; }
+        .stat-icon-green { background: #dcfce7; color: #16a34a; }
+        .stat-icon-yellow { background: #fef3c7; color: #d97706; }
+        .stat-icon-purple { background: #f3e8ff; color: #9333ea; }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .stat-subtext {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .progress-section-v2 {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .progress-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .progress-bar-track {
+            height: 10px;
+            background: var(--surface-alt);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        /* --- MODAL (ФОТО 2) --- */
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            padding: 24px;
+            z-index: 100;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: min(540px, 100%);
+            background: var(--modal-bg);
+            border: 1px solid var(--modal-border);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-card header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .modal-card header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text);
+            border-radius: 10px;
+            padding: 10px 14px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: rgba(34, 197, 94, 0.15);
+            color: #16a34a;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            display: none;
+            margin-bottom: 16px;
+        }
+
+        .message.error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid-v2 { grid-template-columns: repeat(2, 1fr); }
+            .app { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 
 <body>
-    Hello
-    <button onclick="loadUsers">Получить список пользователей</button>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark">✓</div>
+                <div>TodoApp <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">v1</span></div>
+            </div>
 
-    <ul id="users-list">
-    </ul>
+            <div>
+                <div class="nav-title">Навигация</div>
+                <ul class="nav-list">
+                    <li class="nav-item active" data-view="tasks" onclick="switchView('tasks')">
+                        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                        Задачи
+                    </li>
+                    <li class="nav-item" data-view="users" onclick="switchView('users')">
+                        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                        Пользователи
+                    </li>
+                    <li class="nav-item" data-view="statistics" onclick="switchView('statistics')">
+                        <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                        Статистика
+                    </li>
+                </ul>
+            </div>
+
+            <div class="theme-toggle">
+                <label class="toggle-label">
+                    <span class="theme-info">
+                        <svg id="themeIcon" class="theme-icon" viewBox="0 0 24 24"></svg>
+                        <span id="themeLabel">Light mode</span>
+                    </span>
+                    <input type="checkbox" id="themeSwitch" onchange="toggleTheme(event)" class="toggle-checkbox" />
+                    <span class="switch-slider"></span>
+                </label>
+            </div>
+        </aside>
+
+        <main class="content">
+            <div class="page-header">
+                <h1 id="page-title">Задачи</h1>
+                <button class="button primary" id="primary-action" onclick="openCreateTaskModal()">+ Новая задача</button>
+            </div>
+
+            <div class="top-filter-bar" id="toolbar"></div>
+            <div class="message" id="messageBox"></div>
+            <section id="pageContent"></section>
+        </main>
+    </div>
+
+    <div class="modal" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <header>
+                <h2 id="modalTitle">Создать</h2>
+                <button class="icon-btn" onclick="closeModal()">✕</button>
+            </header>
+            <div id="modalContent"></div>
+        </div>
+    </div>
 
     <script>
-        async function loadUsers() {
-            const result = await fetch('http://127.0.0.1:5050/api/v1/users')
-            const users = await result.json()
+        const API_BASE = '/api/v1';
+        let activeView = 'tasks';
+        let selectedUserId = null;
+        let tasksPageSize = 20;
+        let tasksOffset = 0;
+        let usersOffset = 0;
+        let usersPageSize = 20;
+        let allUsers = [];
+        let currentTasks = [];
 
-            const list = document.getElementById('users-list')
-            list.innerHTML = users.map(user => `<li>ID: ${user.id} - FullName: ${user.full_name}<li>`).join('')
-            
+        const messageBox = document.getElementById('messageBox');
+        const pageTitle = document.getElementById('page-title');
+        const toolbar = document.getElementById('toolbar');
+        const pageContent = document.getElementById('pageContent');
+        const primaryAction = document.getElementById('primary-action');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalContent = document.getElementById('modalContent');
+
+        const SUN_ICON = `<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>`;
+        const MOON_ICON = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+
+        const AVATAR_COLORS = [
+            'linear-gradient(135deg, #f97316, #eab308)',
+            'linear-gradient(135deg, #a855f7, #ec4899)',
+            'linear-gradient(135deg, #3b82f6, #06b6d4)',
+            'linear-gradient(135deg, #10b981, #84cc16)'
+        ];
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        function toggleTheme(event) {
+            applyTheme(event.target.checked ? 'dark' : 'light');
         }
+
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            document.getElementById('themeLabel').textContent = isDark ? 'Dark mode' : 'Light mode';
+            document.getElementById('themeIcon').innerHTML = isDark ? MOON_ICON : SUN_ICON;
+            document.getElementById('themeSwitch').checked = isDark;
+            localStorage.setItem('app-theme', theme);
+        }
+
+        function initTheme() {
+            applyTheme(localStorage.getItem('app-theme') || 'light');
+        }
+
+        async function fetchJson(path, options = {}) {
+            const response = await fetch(`${API_BASE}${path}`, options);
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error(text || response.statusText);
+            }
+            if (response.status === 204) return null;
+            return response.json();
+        }
+
+        function showMessage(text, type = 'success') {
+            messageBox.textContent = text;
+            messageBox.className = `message ${type === 'error' ? 'error' : ''}`;
+            messageBox.style.display = 'block';
+            setTimeout(() => { messageBox.style.display = 'none'; }, 4000);
+        }
+
+        function switchView(view) {
+            activeView = view;
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.view === view));
+            pageTitle.textContent = view === 'tasks' ? 'Задачи' : view === 'users' ? 'Пользователи' : 'Статистика';
+            primaryAction.style.display = view === 'statistics' ? 'none' : 'inline-flex';
+            primaryAction.textContent = view === 'tasks' ? '+ Новая задача' : '+ Новый пользователь';
+            primaryAction.onclick = view === 'tasks' ? openCreateTaskModal : openCreateUserModal;
+            renderView();
+        }
+
+        async function renderView() {
+            toolbar.innerHTML = '';
+            pageContent.innerHTML = '';
+            try {
+                await loadAllUsers();
+                if (activeView === 'tasks') {
+                    renderTasksToolbar();
+                    await loadTasks();
+                } else if (activeView === 'users') {
+                    renderUsersToolbar();
+                    await loadUsers();
+                } else {
+                    renderStatisticsToolbar();
+                    await loadStatistics();
+                }
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        }
+
+        async function loadAllUsers() {
+            const users = await fetchJson('/users?limit=1000&offset=0');
+            allUsers = Array.isArray(users) ? users : [];
+        }
+
+        /* --- TOOLBARS --- */
+        function renderTasksToolbar() {
+            toolbar.innerHTML = `
+                <div class="filter-item">
+                    <span>Пользователь</span>
+                    <select id="userFilterSelect" onchange="onUserFilterChange(this.value)">
+                        <option value="">Все пользователи</option>
+                        ${allUsers.map(u => `<option value="${u.id}" ${selectedUserId === u.id ? 'selected' : ''}>${u.full_name}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <span>На странице</span>
+                    <select onchange="tasksPageSize=Number(this.value); loadTasks();">
+                        <option value="10" ${tasksPageSize === 10 ? 'selected' : ''}>10</option>
+                        <option value="20" ${tasksPageSize === 20 ? 'selected' : ''}>20</option>
+                        <option value="50" ${tasksPageSize === 50 ? 'selected' : ''}>50</option>
+                    </select>
+                </div>
+                <button class="button secondary" style="margin-left: auto;" onclick="selectedUserId=null; loadTasks(); renderTasksToolbar();">Сбросить</button>
+            `;
+        }
+
+        function onUserFilterChange(val) {
+            selectedUserId = val ? Number(val) : null;
+            loadTasks();
+        }
+
+        function renderUsersToolbar() {
+            toolbar.innerHTML = `
+                <div class="filter-item">
+                    <span>На странице</span>
+                    <select onchange="usersPageSize=Number(this.value); loadUsers();">
+                        <option value="10" ${usersPageSize === 10 ? 'selected' : ''}>10</option>
+                        <option value="20" ${usersPageSize === 20 ? 'selected' : ''}>20</option>
+                    </select>
+                </div>
+            `;
+        }
+
+        function renderStatisticsToolbar() {
+            toolbar.innerHTML = `
+                <div class="filter-item">
+                    <span>Пользователь</span>
+                    <select id="statsUserSelect">
+                        <option value="">Все пользователи</option>
+                        ${allUsers.map(u => `<option value="${u.id}">${u.full_name}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <span>С</span>
+                    <input type="date" id="statsFrom" />
+                </div>
+                <div class="filter-item">
+                    <span>По</span>
+                    <input type="date" id="statsTo" />
+                </div>
+                <button class="button primary" onclick="loadStatistics()">Применить</button>
+                <button class="button secondary" style="margin-left: auto;" onclick="document.getElementById('statsUserSelect').value=''; document.getElementById('statsFrom').value=''; document.getElementById('statsTo').value=''; loadStatistics();">Сбросить</button>
+            `;
+        }
+
+        /* --- TASKS VIEW --- */
+        async function loadTasks() {
+            pageContent.innerHTML = '<div>Загрузка...</div>';
+            const params = new URLSearchParams({ limit: tasksPageSize, offset: tasksOffset });
+            if (selectedUserId) params.set('user_id', selectedUserId);
+            const tasks = await fetchJson(`/tasks?${params.toString()}`);
+            
+            if (!tasks || !tasks.length) {
+                pageContent.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-muted);">Задач пока нет</div>';
+                return;
+            }
+
+            const container = document.createElement('div');
+            container.className = 'tasks-list-v2';
+            tasks.forEach(t => {
+                const user = allUsers.find(u => u.id === t.author_user_id);
+                const userName = user ? user.full_name : `ID: ${t.author_user_id}`;
+                const dateStr = t.created_at ? new Date(t.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Feb 26, 2026';
+                
+                const item = document.createElement('div');
+                item.className = `task-item-v2 ${t.completed ? 'completed' : ''}`;
+                item.innerHTML = `
+                    <div class="task-left">
+                        <div class="task-checkbox-custom ${t.completed ? 'checked' : ''}" onclick="toggleTaskCompletion(${t.id}, ${!t.completed})">
+                            ${t.completed ? '✓' : ''}
+                        </div>
+                        <div class="task-main-info">
+                            <p class="task-title-text">${t.title}</p>
+                            ${t.description ? `<p class="task-desc-text">${t.description}</p>` : ''}
+                            <div class="task-tags-row">
+                                <span class="task-tag">👤 ${userName} <span style="opacity:0.6;">ID: ${t.author_user_id}</span></span>
+                                <span class="task-tag">📅 ${dateStr}</span>
+                                <span class="task-tag status-working">🟡 ${t.completed ? 'Завершено' : 'В работе · 0s'}</span>
+                                <span class="task-tag">v1</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="task-right-actions">
+                        <button class="icon-btn" title="Редактировать">✏️</button>
+                        <button class="icon-btn" title="Удалить" onclick="deleteTask(${t.id})">🗑️</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+            pageContent.innerHTML = '';
+            pageContent.appendChild(container);
+        }
+
+        /* --- USERS VIEW --- */
+        async function loadUsers() {
+            pageContent.innerHTML = '<div>Загрузка...</div>';
+            const users = await fetchJson(`/users?limit=${usersPageSize}&offset=${usersOffset}`);
+            
+            const grid = document.createElement('div');
+            grid.className = 'users-grid';
+            users.forEach((u, index) => {
+                const initials = u.full_name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                const bgGradient = AVATAR_COLORS[index % AVATAR_COLORS.length];
+                
+                const card = document.createElement('div');
+                card.className = 'user-card-v2';
+                card.innerHTML = `
+                    <div class="user-avatar" style="background: ${bgGradient}">${initials}</div>
+                    <div>
+                        <h3 class="user-name-title">${u.full_name}</h3>
+                        <div class="user-phone-text">📞 ${u.phone_number || 'Нет телефона'}</div>
+                        <div class="user-badges">
+                            <span class="pill-badge">ID: ${u.id}</span>
+                            <span class="pill-badge">v${u.version || 1}</span>
+                        </div>
+                    </div>
+                    <div class="user-card-actions">
+                        <button class="button secondary" style="padding: 6px 12px; font-size: 0.85rem;">✏️ Edit</button>
+                        <button class="button danger-light" style="padding: 6px 12px; font-size: 0.85rem;" onclick="deleteUser(${u.id})">🗑️ Delete</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            pageContent.innerHTML = '';
+            pageContent.appendChild(grid);
+        }
+
+        /* --- STATISTICS VIEW --- */
+        async function loadStatistics() {
+            pageContent.innerHTML = '<div>Загрузка...</div>';
+            const params = new URLSearchParams();
+            const uVal = document.getElementById('statsUserSelect')?.value;
+            const fVal = document.getElementById('statsFrom')?.value;
+            const tVal = document.getElementById('statsTo')?.value;
+            if (uVal) params.set('user_id', uVal);
+            if (fVal) params.set('from', fVal);
+            if (tVal) params.set('to', tVal);
+
+            const stats = await fetchJson(`/statistics?${params.toString()}`);
+            
+            const total = stats.tasks_created || 0;
+            const completed = stats.tasks_completed || 0;
+            const rate = stats.tasks_completed_rate != null ? stats.tasks_completed_rate.toFixed(1) : '0.0';
+            const inProgress = total - completed;
+            const inProgressRate = total > 0 ? ((inProgress / total) * 100).toFixed(1) : '0.0';
+
+            const wrap = document.createElement('div');
+            wrap.style.display = 'grid';
+            wrap.style.gap = '24px';
+            wrap.innerHTML = `
+                <div class="stats-grid-v2">
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box stat-icon-blue">+</div>
+                        <div class="stat-label">Создано задач</div>
+                        <div class="stat-value">${total}</div>
+                        <div class="stat-subtext">Всего в системе</div>
+                    </div>
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box stat-icon-green">✓</div>
+                        <div class="stat-label">Выполнено задач</div>
+                        <div class="stat-value">${completed}</div>
+                        <div class="stat-subtext">Успешно завершены</div>
+                    </div>
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box stat-icon-yellow">📊</div>
+                        <div class="stat-label">Процент выполнения</div>
+                        <div class="stat-value">${rate}%</div>
+                        <div class="stat-subtext">От всех созданных задач</div>
+                    </div>
+                    <div class="stat-card-v2">
+                        <div class="stat-icon-box stat-icon-purple">🕒</div>
+                        <div class="stat-label">Среднее время выполнения</div>
+                        <div class="stat-value">—</div>
+                        <div class="stat-subtext">От создания до готовности</div>
+                    </div>
+                </div>
+
+                <div class="progress-section-v2">
+                    <div style="font-weight:700; font-size:0.85rem; letter-spacing:0.05em; color:var(--text-muted); text-transform:uppercase;">Обзор прогресса</div>
+                    <div class="progress-row">
+                        <div class="progress-labels">
+                            <span>Выполнено</span>
+                            <span style="color:#16a34a;">${completed} / ${total} (${rate}%)</span>
+                        </div>
+                        <div class="progress-bar-track">
+                            <div class="progress-bar-fill" style="width: ${rate}%; background:#16a34a;"></div>
+                        </div>
+                    </div>
+                    <div class="progress-row">
+                        <div class="progress-labels">
+                            <span>В работе</span>
+                            <span style="color:#d97706;">${inProgress} / ${total} (${inProgressRate}%)</span>
+                        </div>
+                        <div class="progress-bar-track">
+                            <div class="progress-bar-fill" style="width: ${inProgressRate}%; background:#d97706;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align:right; font-size:0.8rem; color:var(--text-muted);">Обновлено: ${new Date().toLocaleTimeString()}</div>
+            `;
+            pageContent.innerHTML = '';
+            pageContent.appendChild(wrap);
+        }
+
+        /* --- ACTIONS & MODAL --- */
+        async function toggleTaskCompletion(id, completed) {
+            await fetchJson(`/tasks/${id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ completed })
+            });
+            loadTasks();
+        }
+
+        async function deleteTask(id) {
+            if (confirm('Удалить задачу?')) {
+                await fetchJson(`/tasks/${id}`, { method: 'DELETE' });
+                loadTasks();
+            }
+        }
+
+        async function deleteUser(id) {
+            if (confirm('Удалить пользователя?')) {
+                await fetchJson(`/users/${id}`, { method: 'DELETE' });
+                renderView();
+            }
+        }
+
+        function openCreateTaskModal() {
+            modalTitle.textContent = 'Новая задача';
+            modalContent.innerHTML = `
+                <div class="form-group">
+                    <label>Заголовок</label>
+                    <input type="text" id="task-title" placeholder="Например, Провести встречу" />
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea id="task-description" rows="3" placeholder="Краткое описание задачи"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Автор задачи</label>
+                    <select id="task-author">
+                        <option value="">Выберите автора</option>
+                        ${allUsers.map(u => `<option value="${u.id}">${u.full_name}</option>`).join('')}
+                    </select>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <button class="button primary" onclick="submitCreateTask()">Создать задачу</button>
+                    <button class="button secondary" onclick="closeModal()">Отмена</button>
+                </div>
+            `;
+            openModal();
+        }
+
+        function openCreateUserModal() {
+            modalTitle.textContent = 'Новый пользователь';
+            modalContent.innerHTML = `
+                <div class="form-group">
+                    <label>ФИО</label>
+                    <input type="text" id="user-name" placeholder="Иван Иванов" />
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="text" id="user-phone" placeholder="+79998887766" />
+                </div>
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <button class="button primary" onclick="submitCreateUser()">Создать пользователя</button>
+                    <button class="button secondary" onclick="closeModal()">Отмена</button>
+                </div>
+            `;
+            openModal();
+        }
+
+        async function submitCreateTask() {
+            const title = document.getElementById('task-title').value.trim();
+            const description = document.getElementById('task-description').value.trim();
+            const authorId = Number(document.getElementById('task-author').value);
+            if (!title || !authorId) return showMessage('Укажите заголовок и автора', 'error');
+
+            await fetchJson('/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, description: description || null, author_user_id: authorId })
+            });
+            closeModal();
+            loadTasks();
+        }
+
+        async function submitCreateUser() {
+            const fullName = document.getElementById('user-name').value.trim();
+            const phoneNumber = document.getElementById('user-phone').value.trim();
+            if (!fullName) return showMessage('Введите ФИО', 'error');
+
+            await fetchJson('/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ full_name: fullName, phone_number: phoneNumber || null })
+            });
+            closeModal();
+            renderView();
+        }
+
+        function openModal() { modalOverlay.classList.add('open'); }
+        function closeModal() { modalOverlay.classList.remove('open'); }
+        function closeModalOnOverlay(e) { if (e.target === modalOverlay) closeModal(); }
+
+        initTheme();
+        switchView('tasks');
     </script>
 </body>
-</html>
+
+</html> 

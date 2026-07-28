@@ -26,7 +26,7 @@ definitions:
     type: object
   internal_features_tasks_transport_http.CreateTaskRequest:
     properties:
-      autor_user_id:
+      author_user_id:
         example: 5
         type: integer
       description:
@@ -40,12 +40,12 @@ definitions:
         minLength: 1
         type: string
     required:
-    - autor_user_id
+    - author_user_id
     - title
     type: object
   internal_features_tasks_transport_http.CreateTaskResponse:
     properties:
-      autor_user_id:
+      author_user_id:
         example: 5
         type: integer
       complete_at:
@@ -72,7 +72,7 @@ definitions:
     type: object
   internal_features_tasks_transport_http.GetTaskResponse:
     properties:
-      autor_user_id:
+      author_user_id:
         example: 5
         type: integer
       complete_at:
@@ -110,7 +110,7 @@ definitions:
     type: object
   internal_features_tasks_transport_http.PatchUserResponse:
     properties:
-      autor_user_id:
+      author_user_id:
         example: 5
         type: integer
       complete_at:
@@ -137,7 +137,7 @@ definitions:
     type: object
   internal_features_tasks_transport_http.TaskDTOResponse:
     properties:
-      autor_user_id:
+      author_user_id:
         example: 5
         type: integer
       complete_at:

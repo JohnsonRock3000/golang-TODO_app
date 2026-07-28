@@ -92,7 +92,7 @@ func main() {
 	apiVersionRouterv1.RegisterRoutes(tasksTransportHTTP.Routes()...)
 	apiVersionRouterv1.RegisterRoutes(statisticsTransportHTTP.Routes()...)
 	httpServer.RegisterAPIRouters(apiVersionRouterv1)
-
+	httpServer.RegisterDefaultRoutes()
 	httpServer.RegisterSwagger()
 
 	if err := httpServer.Run(ctx); err != nil {
