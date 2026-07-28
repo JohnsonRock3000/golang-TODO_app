@@ -145,7 +145,6 @@
             stroke-width: 2;
         }
 
-        /* --- TOGGLE SWITCH --- */
         .theme-toggle {
             margin-top: auto;
             background: var(--surface-alt);
@@ -218,7 +217,6 @@
             background-color: #94a3b8;
         }
 
-        /* --- CONTENT AREA --- */
         .content {
             padding: 32px 40px;
             display: flex;
@@ -310,7 +308,6 @@
             border-color: rgba(220, 38, 38, 0.4);
         }
 
-        /* --- USERS GRID (ФОТО 1) --- */
         .users-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -325,7 +322,6 @@
             display: flex;
             flex-direction: column;
             gap: 16px;
-            position: relative;
         }
 
         .user-avatar {
@@ -378,7 +374,6 @@
             border-top: 1px dashed var(--border);
         }
 
-        /* --- TASKS LIST (ФОТО 3) --- */
         .tasks-list-v2 {
             display: grid;
             gap: 12px;
@@ -388,52 +383,91 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 20px 24px;
+            padding: 16px 20px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
             gap: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .task-item-v2:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         }
 
         .task-item-v2.completed {
-            opacity: 0.75;
+            background: var(--surface-alt);
+            opacity: 0.9;
         }
 
-        .task-left {
-            display: flex;
-            align-items: flex-start;
-            gap: 16px;
-        }
-
-        .task-checkbox-custom {
-            width: 22px;
-            height: 22px;
+        .task-completion-badge {
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            border: 2px solid var(--border);
-            cursor: pointer;
-            margin-top: 2px;
             display: grid;
             place-items: center;
-            transition: all 0.2s ease;
             flex-shrink: 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
         }
 
-        .task-checkbox-custom.checked {
-            background: var(--accent);
-            border-color: var(--accent);
+        .task-completion-badge.not-completed {
+            border: 2px solid var(--border);
+            background: transparent;
+            color: transparent;
+        }
+
+        .task-completion-badge.not-completed:hover {
+            border-color: #10b981;
+            color: #10b981;
+            transform: scale(1.1);
+        }
+
+        .task-completion-badge.completed {
+            background: #10b981;
             color: white;
+            border: 2px solid #10b981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-green 2s infinite;
         }
 
-        .task-main-info {
+        .task-completion-badge.completed:hover {
+            background: #059669;
+            border-color: #059669;
+            transform: scale(1.1);
+        }
+
+        @keyframes pulse-green {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        .task-content {
+            flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 8px;
+            min-width: 0;
         }
 
         .task-title-text {
             font-size: 1.05rem;
             font-weight: 600;
             margin: 0;
+            color: var(--text);
+        }
+
+        .task-item-v2.completed .task-title-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
         }
 
         .task-desc-text {
@@ -442,43 +476,69 @@
             margin: 0;
         }
 
-        .task-tags-row {
+        .task-meta-row {
             display: flex;
             align-items: center;
-            gap: 10px;
-            margin-top: 4px;
+            gap: 12px;
             flex-wrap: wrap;
+            margin-top: 4px;
         }
 
-        .task-tag {
-            background: var(--surface-alt);
-            border: 1px solid var(--border);
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            color: var(--text-muted);
+        .task-meta-item {
             display: flex;
             align-items: center;
             gap: 6px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            padding: 4px 10px;
+            background: var(--surface-alt);
+            border-radius: 8px;
         }
 
-        .task-tag.status-working {
+        .task-meta-item.status-badge {
+            font-weight: 500;
+        }
+
+        .task-meta-item.status-badge.completed {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        html[data-theme="dark"] .task-meta-item.status-badge.completed {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        .task-meta-item.status-badge.in-progress {
             background: #fef3c7;
-            color: #b45309;
-            border-color: #fde68a;
+            color: #d97706;
         }
 
-        html[data-theme="dark"] .task-tag.status-working {
+        html[data-theme="dark"] .task-meta-item.status-badge.in-progress {
             background: rgba(245, 158, 11, 0.2);
             color: #fbbf24;
-            border-color: rgba(245, 158, 11, 0.3);
         }
 
-        .task-right-actions {
+        /* Уменьшенный размер времени выполнения */
+        .task-time-spent {
+            color: #7c3aed;
+            font-weight: 600;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            background: rgba(124, 58, 237, 0.1);
+            border-radius: 6px;
+        }
+
+        html[data-theme="dark"] .task-time-spent {
+            background: rgba(124, 58, 237, 0.2);
+            color: #a78bfa;
+        }
+
+        .task-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
-            color: var(--text-muted);
+            gap: 8px;
+            flex-shrink: 0;
         }
 
         .icon-btn {
@@ -486,9 +546,11 @@
             border: none;
             color: var(--text-muted);
             cursor: pointer;
-            padding: 6px;
+            padding: 8px;
             border-radius: 8px;
-            transition: background 0.2s;
+            transition: all 0.2s;
+            display: grid;
+            place-items: center;
         }
 
         .icon-btn:hover {
@@ -496,70 +558,145 @@
             color: var(--text);
         }
 
-        /* --- STATISTICS (ФОТО 4) --- */
-        .stats-grid-v2 {
+        .icon-btn.edit-btn:hover {
+            color: #2563eb;
+        }
+
+        .icon-btn.delete-btn:hover {
+            color: #dc2626;
+        }
+
+        .stats-cards-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
+            gap: 20px;
+            margin-bottom: 24px;
         }
 
-        .stat-card-v2 {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .stat-icon-box {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: grid;
-            place-items: center;
-            font-weight: 700;
-        }
-
-        .stat-icon-blue { background: #dbeafe; color: #2563eb; }
-        .stat-icon-green { background: #dcfce7; color: #16a34a; }
-        .stat-icon-yellow { background: #fef3c7; color: #d97706; }
-        .stat-icon-purple { background: #f3e8ff; color: #9333ea; }
-
-        .stat-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            font-weight: 700;
-            color: var(--text-muted);
-            letter-spacing: 0.05em;
-        }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-            margin: 0;
-        }
-
-        .stat-subtext {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .progress-section-v2 {
+        .stat-card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 16px;
             padding: 24px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .stat-card.blue::before {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .stat-card.green::before {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .stat-card.yellow::before {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .stat-card.purple::before {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+
+        .stat-icon-wrapper {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 1.2rem;
+        }
+
+        .stat-card.blue .stat-icon-wrapper {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .stat-card.green .stat-icon-wrapper {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .stat-card.yellow .stat-icon-wrapper {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .stat-card.purple .stat-icon-wrapper {
+            background: rgba(139, 92, 246, 0.1);
+            color: #8b5cf6;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            line-height: 1;
+        }
+
+        .stat-card.blue .stat-value {
+            color: #2563eb;
+        }
+
+        .stat-card.green .stat-value {
+            color: #10b981;
+        }
+
+        .stat-card.yellow .stat-value {
+            color: #d97706;
+        }
+
+        .stat-card.purple .stat-value {
+            color: #7c3aed;
+        }
+
+        .stat-subtext {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .progress-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .progress-section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 20px;
         }
 
         .progress-row {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .progress-row:last-child {
+            margin-bottom: 0;
         }
 
         .progress-labels {
@@ -567,10 +704,21 @@
             justify-content: space-between;
             font-size: 0.9rem;
             font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .progress-labels .completed-text {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .progress-labels .in-progress-text {
+            color: #d97706;
+            font-weight: 600;
         }
 
         .progress-bar-track {
-            height: 10px;
+            height: 12px;
             background: var(--surface-alt);
             border-radius: 999px;
             overflow: hidden;
@@ -579,9 +727,24 @@
         .progress-bar-fill {
             height: 100%;
             border-radius: 999px;
+            transition: width 0.3s ease;
         }
 
-        /* --- MODAL (ФОТО 2) --- */
+        .progress-bar-fill.completed {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .progress-bar-fill.in-progress {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .stats-update-time {
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 16px;
+        }
+
         .modal {
             position: fixed;
             inset: 0;
@@ -664,9 +827,27 @@
             border-color: rgba(239, 68, 68, 0.3);
         }
 
+        @media (max-width: 1200px) {
+            .stats-cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
         @media (max-width: 900px) {
-            .stats-grid-v2 { grid-template-columns: repeat(2, 1fr); }
-            .app { grid-template-columns: 1fr; }
+            .app {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
         }
     </style>
 </head>
@@ -676,22 +857,31 @@
         <aside class="sidebar">
             <div class="brand">
                 <div class="brand-mark">✓</div>
-                <div>TodoApp <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">v1</span></div>
+                <div>TodoApp <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">v1</span>
+                </div>
             </div>
 
             <div>
                 <div class="nav-title">Навигация</div>
                 <ul class="nav-list">
                     <li class="nav-item active" data-view="tasks" onclick="switchView('tasks')">
-                        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                        <svg viewBox="0 0 24 24">
+                            <path d="M9 11l3 3L22 4" />
+                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+                        </svg>
                         Задачи
                     </li>
                     <li class="nav-item" data-view="users" onclick="switchView('users')">
-                        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                        <svg viewBox="0 0 24 24">
+                            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                        </svg>
                         Пользователи
                     </li>
                     <li class="nav-item" data-view="statistics" onclick="switchView('statistics')">
-                        <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                        <svg viewBox="0 0 24 24">
+                            <path d="M18 20V10M12 20V4M6 20v-6" />
+                        </svg>
                         Статистика
                     </li>
                 </ul>
@@ -712,7 +902,8 @@
         <main class="content">
             <div class="page-header">
                 <h1 id="page-title">Задачи</h1>
-                <button class="button primary" id="primary-action" onclick="openCreateTaskModal()">+ Новая задача</button>
+                <button class="button primary" id="primary-action" onclick="openCreateTaskModal()">+ Новая
+                    задача</button>
             </div>
 
             <div class="top-filter-bar" id="toolbar"></div>
@@ -741,6 +932,9 @@
         let usersPageSize = 20;
         let allUsers = [];
         let currentTasks = [];
+        let taskSortBy = 'all';
+        let totalTasksCount = 0;
+        let taskCompletionTimes = {};
 
         const messageBox = document.getElementById('messageBox');
         const pageTitle = document.getElementById('page-title');
@@ -767,6 +961,13 @@
 
         function toggleTheme(event) {
             applyTheme(event.target.checked ? 'dark' : 'light');
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
         }
 
         function applyTheme(theme) {
@@ -830,251 +1031,455 @@
         }
 
         async function loadAllUsers() {
-            const users = await fetchJson('/users?limit=1000&offset=0');
-            allUsers = Array.isArray(users) ? users : [];
+            const response = await fetchJson('/users?limit=1000&offset=0');
+            allUsers = Array.isArray(response) ? response : (response.users || response.items || []);
         }
 
-        /* --- TOOLBARS --- */
         function renderTasksToolbar() {
             toolbar.innerHTML = `
-                <div class="filter-item">
-                    <span>Пользователь</span>
-                    <select id="userFilterSelect" onchange="onUserFilterChange(this.value)">
-                        <option value="">Все пользователи</option>
-                        ${allUsers.map(u => `<option value="${u.id}" ${selectedUserId === u.id ? 'selected' : ''}>${u.full_name}</option>`).join('')}
-                    </select>
-                </div>
-                <div class="filter-item">
-                    <span>На странице</span>
-                    <select onchange="tasksPageSize=Number(this.value); loadTasks();">
-                        <option value="10" ${tasksPageSize === 10 ? 'selected' : ''}>10</option>
-                        <option value="20" ${tasksPageSize === 20 ? 'selected' : ''}>20</option>
-                        <option value="50" ${tasksPageSize === 50 ? 'selected' : ''}>50</option>
-                    </select>
-                </div>
-                <button class="button secondary" style="margin-left: auto;" onclick="selectedUserId=null; loadTasks(); renderTasksToolbar();">Сбросить</button>
-            `;
+        <div class="filter-item">
+            <span>Пользователь</span>
+            <select id="userFilterSelect" onchange="onUserFilterChange(this.value)">
+                <option value="">Все пользователи</option>
+                ${allUsers.map(u => `<option value="${u.id}" ${selectedUserId === u.id ? 'selected' : ''}>${escapeHTML(u.full_name)}</option>`).join('')}
+            </select>
+        </div>
+        <div class="filter-item">
+            <span>Сортировка</span>
+            <select id="taskSortSelect" onchange="onTaskSortChange(this.value)">
+                <option value="all" ${taskSortBy === 'all' ? 'selected' : ''}>Все задачи</option>
+                <option value="not-completed" ${taskSortBy === 'not-completed' ? 'selected' : ''}>Не выполнены</option>
+                <option value="completed" ${taskSortBy === 'completed' ? 'selected' : ''}>Выполнены</option>
+            </select>
+        </div>
+        <div class="filter-item">
+            <span>На странице</span>
+            <input type="number" id="tasksPageSizeInput" value="${tasksPageSize}" min="1" max="1000" 
+                   style="width: 70px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text);"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault(); applyTasksPageSize();}" 
+                   onblur="applyTasksPageSize()"
+                   onwheel="handleWheel(event, 'tasks')" />
+        </div>
+        <button class="button secondary" style="margin-left: auto;" onclick="selectedUserId=null; taskSortBy='all'; tasksOffset=0; loadTasks(); renderTasksToolbar();">Сбросить</button>
+    `;
+        }
+
+        function applyTasksPageSize() {
+            const input = document.getElementById('tasksPageSizeInput');
+            if (!input) return;
+            let val = parseInt(input.value);
+            if (isNaN(val) || val < 1) val = 1;
+            if (val > 1000) val = 1000;
+            // Обновляем поле только если значение реально изменилось
+            if (val !== tasksPageSize) {
+                input.value = val;
+                tasksPageSize = val;
+                tasksOffset = 0;
+                loadTasks();
+            } else {
+                // Просто синхронизируем отображение
+                input.value = tasksPageSize;
+            }
         }
 
         function onUserFilterChange(val) {
             selectedUserId = val ? Number(val) : null;
+            tasksOffset = 0;
+            loadTasks();
+        }
+
+        function onTaskSortChange(val) {
+            taskSortBy = val;
+            tasksOffset = 0;
             loadTasks();
         }
 
         function renderUsersToolbar() {
             toolbar.innerHTML = `
-                <div class="filter-item">
-                    <span>На странице</span>
-                    <select onchange="usersPageSize=Number(this.value); loadUsers();">
-                        <option value="10" ${usersPageSize === 10 ? 'selected' : ''}>10</option>
-                        <option value="20" ${usersPageSize === 20 ? 'selected' : ''}>20</option>
-                    </select>
-                </div>
-            `;
+        <div class="filter-item">
+            <span>На странице</span>
+            <input type="number" id="usersPageSizeInput" value="${usersPageSize}" min="1" max="1000" 
+                   style="width: 70px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text);"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault(); applyUsersPageSize();}" 
+                   onblur="applyUsersPageSize()"
+                   onwheel="handleWheel(event, 'users')" />
+        </div>
+    `;
+        }
+
+        function applyUsersPageSize() {
+            const input = document.getElementById('usersPageSizeInput');
+            if (!input) return;
+            let val = parseInt(input.value);
+            if (isNaN(val) || val < 1) val = 1;
+            if (val > 1000) val = 1000;
+            if (val !== usersPageSize) {
+                input.value = val;
+                usersPageSize = val;
+                usersOffset = 0;
+                loadUsers();
+            } else {
+                input.value = usersPageSize;
+            }
+        }
+
+        function handleWheel(event, type) {
+            event.preventDefault(); // Предотвращаем прокрутку страницы
+
+            const input = event.target;
+            let val = parseInt(input.value) || 1;
+
+            // Крутим вверх — увеличиваем, вниз — уменьшаем
+            if (event.deltaY < 0) {
+                val += 1;
+            } else {
+                val -= 1;
+            }
+
+            // Ограничения
+            if (val < 1) val = 1;
+            if (val > 1000) val = 1000;
+
+            input.value = val;
+
+            if (type === 'tasks') {
+                tasksPageSize = val;
+                tasksOffset = 0;
+                loadTasks();
+            } else {
+                usersPageSize = val;
+                usersOffset = 0;
+                loadUsers();
+            }
         }
 
         function renderStatisticsToolbar() {
             toolbar.innerHTML = `
-                <div class="filter-item">
-                    <span>Пользователь</span>
-                    <select id="statsUserSelect">
-                        <option value="">Все пользователи</option>
-                        ${allUsers.map(u => `<option value="${u.id}">${u.full_name}</option>`).join('')}
-                    </select>
+                <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap; width: 100%;">
+                    <div class="filter-item">
+                        <span>Пользователь</span>
+                        <select id="statsUserSelect">
+                            <option value="">Все пользователи</option>
+                            ${allUsers.map(u => `<option value="${u.id}">${escapeHTML(u.full_name)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <span>С</span>
+                        <input type="date" id="statsFrom" />
+                    </div>
+                    <div class="filter-item">
+                        <span>По</span>
+                        <input type="date" id="statsTo" />
+                    </div>
+                    <button class="button primary" onclick="loadStatistics()">Применить</button>
+                    <button class="button secondary" style="margin-left: auto;" onclick="document.getElementById('statsUserSelect').value=''; document.getElementById('statsFrom').value=''; document.getElementById('statsTo').value=''; loadStatistics();">Сбросить</button>
                 </div>
-                <div class="filter-item">
-                    <span>С</span>
-                    <input type="date" id="statsFrom" />
-                </div>
-                <div class="filter-item">
-                    <span>По</span>
-                    <input type="date" id="statsTo" />
-                </div>
-                <button class="button primary" onclick="loadStatistics()">Применить</button>
-                <button class="button secondary" style="margin-left: auto;" onclick="document.getElementById('statsUserSelect').value=''; document.getElementById('statsFrom').value=''; document.getElementById('statsTo').value=''; loadStatistics();">Сбросить</button>
             `;
         }
 
-        /* --- TASKS VIEW --- */
+        // Парсер Go duration строки: "59m16.0821786s", "1h30m15s", "2h15m"
+        function parseGoDuration(durationStr) {
+            if (!durationStr) return 0;
+            if (typeof durationStr === 'number') return durationStr;
+
+            let totalSeconds = 0;
+            const str = String(durationStr);
+
+            // Часы
+            const hoursMatch = str.match(/(\d+)h/);
+            if (hoursMatch) totalSeconds += parseInt(hoursMatch[1]) * 3600;
+
+            // Минуты
+            const minsMatch = str.match(/(\d+)m/);
+            if (minsMatch) totalSeconds += parseInt(minsMatch[1]) * 60;
+
+            // Секунды (с дробной частью)
+            const secsMatch = str.match(/(\d+\.?\d*)s/);
+            if (secsMatch) totalSeconds += parseFloat(secsMatch[1]);
+
+            return totalSeconds;
+        }
+
+        function formatDuration(seconds) {
+            if (!seconds || seconds <= 0) return '—';
+
+            const days = Math.floor(seconds / (24 * 60 * 60));
+            const hours = Math.floor((seconds % (24 * 60 * 60)) / (60 * 60));
+            const mins = Math.floor((seconds % (60 * 60)) / 60);
+            const secs = Math.floor(seconds % 60);
+
+            if (days > 0) return `${days}д ${hours}ч ${mins}м`;
+            if (hours > 0) return `${hours}ч ${mins}м`;
+            if (mins > 0) return `${mins}м ${secs}с`;
+            return `${secs}с`;
+        }
+
         async function loadTasks() {
-            pageContent.innerHTML = '<div>Загрузка...</div>';
+            pageContent.innerHTML = '<div style="padding:40px; text-align:center; color:var(--text-muted);">Загрузка...</div>';
             const params = new URLSearchParams({ limit: tasksPageSize, offset: tasksOffset });
             if (selectedUserId) params.set('user_id', selectedUserId);
-            const tasks = await fetchJson(`/tasks?${params.toString()}`);
-            
-            if (!tasks || !tasks.length) {
-                pageContent.innerHTML = '<div style="text-align:center; padding:40px; color:var(--text-muted);">Задач пока нет</div>';
-                return;
-            }
 
-            const container = document.createElement('div');
-            container.className = 'tasks-list-v2';
-            tasks.forEach(t => {
-                const user = allUsers.find(u => u.id === t.author_user_id);
-                const userName = user ? user.full_name : `ID: ${t.author_user_id}`;
-                const dateStr = t.created_at ? new Date(t.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Feb 26, 2026';
-                
-                const item = document.createElement('div');
-                item.className = `task-item-v2 ${t.completed ? 'completed' : ''}`;
-                item.innerHTML = `
-                    <div class="task-left">
-                        <div class="task-checkbox-custom ${t.completed ? 'checked' : ''}" onclick="toggleTaskCompletion(${t.id}, ${!t.completed})">
-                            ${t.completed ? '✓' : ''}
+            try {
+                const response = await fetchJson(`/tasks?${params.toString()}`);
+                let tasks = Array.isArray(response) ? response : (response.tasks || response.items || response.data || []);
+
+                totalTasksCount = response.total || tasks.length;
+
+                if (taskSortBy === 'completed') {
+                    tasks = tasks.filter(t => t.completed);
+                } else if (taskSortBy === 'not-completed') {
+                    tasks = tasks.filter(t => !t.completed);
+                }
+
+                currentTasks = tasks;
+
+                if (!currentTasks.length) {
+                    const filterText = taskSortBy === 'completed' ? 'выполненных' : taskSortBy === 'not-completed' ? 'не выполненных' : '';
+                    pageContent.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-muted);">Задач ${filterText} пока нет</div>`;
+                    return;
+                }
+
+                const container = document.createElement('div');
+                container.className = 'tasks-list-v2';
+
+                currentTasks.forEach(t => {
+                    const user = allUsers.find(u => u.id === t.author_user_id);
+                    const userName = user ? user.full_name : '';
+                    const dateStr = t.created_at ? new Date(t.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+                    // ВАЖНО: поле называется complete_at (не completed_at)
+                    let completedDate = '';
+                    const completeAt = t.complete_at || t.completed_at; // Поддержка обоих вариантов
+                    if (completeAt) {
+                        completedDate = new Date(completeAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+                    } else if (t.completed && taskCompletionTimes[t.id]) {
+                        completedDate = taskCompletionTimes[t.id];
+                    }
+
+                    // Расчет времени выполнения
+                    let timeSpent = '';
+                    if (t.completed && t.created_at) {
+                        const created = new Date(t.created_at);
+                        const completed = completeAt ? new Date(completeAt) : (taskCompletionTimes[t.id] ? new Date(taskCompletionTimes[t.id]) : new Date());
+                        const diffSeconds = (completed - created) / 1000;
+                        timeSpent = formatDuration(diffSeconds);
+                    }
+
+                    const item = document.createElement('div');
+                    item.className = `task-item-v2 ${t.completed ? 'completed' : ''}`;
+                    item.innerHTML = `
+                        <div class="task-completion-badge ${t.completed ? 'completed' : 'not-completed'}" onclick="toggleTaskCompletion(${t.id}, ${!t.completed})" title="${t.completed ? 'Отметить как невыполненную' : 'Отметить как выполненную'}">
+                            ${t.completed ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>' : ''}
                         </div>
-                        <div class="task-main-info">
-                            <p class="task-title-text">${t.title}</p>
-                            ${t.description ? `<p class="task-desc-text">${t.description}</p>` : ''}
-                            <div class="task-tags-row">
-                                <span class="task-tag">👤 ${userName} <span style="opacity:0.6;">ID: ${t.author_user_id}</span></span>
-                                <span class="task-tag">📅 ${dateStr}</span>
-                                <span class="task-tag status-working">🟡 ${t.completed ? 'Завершено' : 'В работе · 0s'}</span>
-                                <span class="task-tag">v1</span>
+                        <div class="task-content">
+                            <p class="task-title-text">${escapeHTML(t.title)}</p>
+                            ${t.description ? `<p class="task-desc-text">${escapeHTML(t.description)}</p>` : ''}
+                            <div class="task-meta-row">
+                                <span class="task-meta-item">👤 ${escapeHTML(userName)}</span>
+                                <span class="task-meta-item">📅 ${dateStr}</span>
+                                ${t.completed ? `
+                                    <span class="task-meta-item status-badge completed">✓ Готово · ${completedDate}</span>
+                                    ${timeSpent ? `<span class="task-time-spent">⏱ ${timeSpent}</span>` : ''}
+                                ` : `<span class="task-meta-item status-badge in-progress">⏳ В работе</span>`}
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <button class="icon-btn edit-btn" onclick="openEditTaskModal(${t.id})" title="Редактировать">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </button>
+                            <button class="icon-btn delete-btn" onclick="deleteTask(${t.id})" title="Удалить">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+
+                pageContent.innerHTML = '';
+                pageContent.appendChild(container);
+
+                const totalPages = Math.ceil(totalTasksCount / tasksPageSize);
+                if (totalPages > 1) {
+                    const paginationDiv = document.createElement('div');
+                    paginationDiv.style.cssText = 'display:flex; justify-content:center; gap:12px; margin-top:24px;';
+                    paginationDiv.innerHTML = `
+                        <button class="button secondary" ${tasksOffset === 0 ? 'disabled' : ''} onclick="tasksOffset = Math.max(0, tasksOffset - tasksPageSize); loadTasks();">← Назад</button>
+                        <span style="align-self:center; color:var(--text-muted); font-size:0.9rem;">Страница: ${Math.floor(tasksOffset / tasksPageSize) + 1}</span>
+                        <button class="button secondary" ${currentTasks.length < tasksPageSize ? 'disabled' : ''} onclick="tasksOffset += tasksPageSize; loadTasks();">Вперед →</button>
+                    `;
+                    pageContent.appendChild(paginationDiv);
+                }
+            } catch (error) {
+                pageContent.innerHTML = `<div style="text-align:center; padding:40px; color:#ef4444;">Ошибка загрузки: ${escapeHTML(error.message)}</div>`;
+            }
+        }
+
+        async function loadUsers() {
+            pageContent.innerHTML = '<div style="padding:40px; text-align:center; color:var(--text-muted);">Загрузка...</div>';
+            try {
+                const response = await fetchJson(`/users?limit=${usersPageSize}&offset=${usersOffset}`);
+                const users = Array.isArray(response) ? response : (response.users || response.items || []);
+
+                const grid = document.createElement('div');
+                grid.className = 'users-grid';
+                users.forEach((u, index) => {
+                    const initials = u.full_name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                    const bgGradient = AVATAR_COLORS[index % AVATAR_COLORS.length];
+
+                    const card = document.createElement('div');
+                    card.className = 'user-card-v2';
+                    card.innerHTML = `
+                        <div class="user-avatar" style="background: ${bgGradient}">${initials}</div>
+                        <div>
+                            <h3 class="user-name-title">${escapeHTML(u.full_name)}</h3>
+                            <div class="user-phone-text">📞 ${escapeHTML(u.phone_number) || 'Нет телефона'}</div>
+                            <div class="user-badges">
+                                <span class="pill-badge">ID: ${u.id}</span>
+                            </div>
+                        </div>
+                        <div class="user-card-actions">
+                            <button class="button secondary" style="padding: 6px 12px; font-size: 0.85rem;" onclick="openEditUserModal(${u.id})">✏️ Изменить</button>
+                            <button class="button danger-light" style="padding: 6px 12px; font-size: 0.85rem;" onclick="deleteUser(${u.id})">🗑️ Удалить</button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                pageContent.innerHTML = '';
+                pageContent.appendChild(grid);
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        }
+
+        async function loadStatistics() {
+            pageContent.innerHTML = '<div style="padding:40px; text-align:center; color:var(--text-muted);">Загрузка...</div>';
+            try {
+                const params = new URLSearchParams();
+                const uVal = document.getElementById('statsUserSelect')?.value;
+                const fVal = document.getElementById('statsFrom')?.value;
+                const tVal = document.getElementById('statsTo')?.value;
+                if (uVal) params.set('user_id', uVal);
+                if (fVal) params.set('from', fVal);
+                if (tVal) params.set('to', tVal);
+
+                const stats = await fetchJson(`/statistics?${params.toString()}`);
+
+                const total = stats.tasks_created || 0;
+                const completed = stats.tasks_completed || 0;
+                const rate = stats.tasks_completed_rate != null ? stats.tasks_completed_rate.toFixed(1) : '0.0';
+                const inProgress = Math.max(0, total - completed);
+                const inProgressRate = total > 0 ? ((inProgress / total) * 100).toFixed(1) : '0.0';
+
+                // ВАЖНО: поле называется tasks_average_completion_time (не average_completion_time)
+                const avgTimeRaw = stats.tasks_average_completion_time || stats.average_completion_time || 0;
+                const avgTimeSeconds = parseGoDuration(avgTimeRaw);
+                const avgTimeStr = formatDuration(avgTimeSeconds);
+
+                const wrap = document.createElement('div');
+                wrap.innerHTML = `
+                    <div class="stats-cards-grid">
+                        <div class="stat-card blue">
+                            <div class="stat-icon-wrapper">+</div>
+                            <div class="stat-label">СОЗДАНО ЗАДАЧ</div>
+                            <div class="stat-value">${total}</div>
+                            <div class="stat-subtext">Всего в системе</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-icon-wrapper">✓</div>
+                            <div class="stat-label">ВЫПОЛНЕНО ЗАДАЧ</div>
+                            <div class="stat-value">${completed}</div>
+                            <div class="stat-subtext">Успешно завершены</div>
+                        </div>
+                        <div class="stat-card yellow">
+                            <div class="stat-icon-wrapper"></div>
+                            <div class="stat-label">ПРОЦЕНТ ВЫПОЛНЕНИЯ</div>
+                            <div class="stat-value">${rate}%</div>
+                            <div class="stat-subtext">От всех созданных задач</div>
+                        </div>
+                        <div class="stat-card purple">
+                            <div class="stat-icon-wrapper">🕒</div>
+                            <div class="stat-label">СРЕДНЕЕ ВРЕМЯ ВЫПОЛНЕНИЯ</div>
+                            <div class="stat-value">${avgTimeStr}</div>
+                            <div class="stat-subtext">От создания до готовности</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-section">
+                        <div class="progress-section-title">ОБЗОР ПРОГРЕССА</div>
+                        <div class="progress-row">
+                            <div class="progress-labels">
+                                <span>Выполнено</span>
+                                <span class="completed-text">${completed} / ${total} (${rate}%)</span>
+                            </div>
+                            <div class="progress-bar-track">
+                                <div class="progress-bar-fill completed" style="width: ${rate}%;"></div>
+                            </div>
+                        </div>
+                        <div class="progress-row">
+                            <div class="progress-labels">
+                                <span>В работе</span>
+                                <span class="in-progress-text">${inProgress} / ${total} (${inProgressRate}%)</span>
+                            </div>
+                            <div class="progress-bar-track">
+                                <div class="progress-bar-fill in-progress" style="width: ${inProgressRate}%;"></div>
                             </div>
                         </div>
                     </div>
-                    <div class="task-right-actions">
-                        <button class="icon-btn" title="Редактировать">✏️</button>
-                        <button class="icon-btn" title="Удалить" onclick="deleteTask(${t.id})">🗑️</button>
-                    </div>
+                    <div class="stats-update-time">Обновлено: ${new Date().toLocaleTimeString('ru-RU')}</div>
                 `;
-                container.appendChild(item);
-            });
-            pageContent.innerHTML = '';
-            pageContent.appendChild(container);
+                pageContent.innerHTML = '';
+                pageContent.appendChild(wrap);
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
         }
 
-        /* --- USERS VIEW --- */
-        async function loadUsers() {
-            pageContent.innerHTML = '<div>Загрузка...</div>';
-            const users = await fetchJson(`/users?limit=${usersPageSize}&offset=${usersOffset}`);
-            
-            const grid = document.createElement('div');
-            grid.className = 'users-grid';
-            users.forEach((u, index) => {
-                const initials = u.full_name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-                const bgGradient = AVATAR_COLORS[index % AVATAR_COLORS.length];
-                
-                const card = document.createElement('div');
-                card.className = 'user-card-v2';
-                card.innerHTML = `
-                    <div class="user-avatar" style="background: ${bgGradient}">${initials}</div>
-                    <div>
-                        <h3 class="user-name-title">${u.full_name}</h3>
-                        <div class="user-phone-text">📞 ${u.phone_number || 'Нет телефона'}</div>
-                        <div class="user-badges">
-                            <span class="pill-badge">ID: ${u.id}</span>
-                            <span class="pill-badge">v${u.version || 1}</span>
-                        </div>
-                    </div>
-                    <div class="user-card-actions">
-                        <button class="button secondary" style="padding: 6px 12px; font-size: 0.85rem;">✏️ Edit</button>
-                        <button class="button danger-light" style="padding: 6px 12px; font-size: 0.85rem;" onclick="deleteUser(${u.id})">🗑️ Delete</button>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-            pageContent.innerHTML = '';
-            pageContent.appendChild(grid);
-        }
-
-        /* --- STATISTICS VIEW --- */
-        async function loadStatistics() {
-            pageContent.innerHTML = '<div>Загрузка...</div>';
-            const params = new URLSearchParams();
-            const uVal = document.getElementById('statsUserSelect')?.value;
-            const fVal = document.getElementById('statsFrom')?.value;
-            const tVal = document.getElementById('statsTo')?.value;
-            if (uVal) params.set('user_id', uVal);
-            if (fVal) params.set('from', fVal);
-            if (tVal) params.set('to', tVal);
-
-            const stats = await fetchJson(`/statistics?${params.toString()}`);
-            
-            const total = stats.tasks_created || 0;
-            const completed = stats.tasks_completed || 0;
-            const rate = stats.tasks_completed_rate != null ? stats.tasks_completed_rate.toFixed(1) : '0.0';
-            const inProgress = total - completed;
-            const inProgressRate = total > 0 ? ((inProgress / total) * 100).toFixed(1) : '0.0';
-
-            const wrap = document.createElement('div');
-            wrap.style.display = 'grid';
-            wrap.style.gap = '24px';
-            wrap.innerHTML = `
-                <div class="stats-grid-v2">
-                    <div class="stat-card-v2">
-                        <div class="stat-icon-box stat-icon-blue">+</div>
-                        <div class="stat-label">Создано задач</div>
-                        <div class="stat-value">${total}</div>
-                        <div class="stat-subtext">Всего в системе</div>
-                    </div>
-                    <div class="stat-card-v2">
-                        <div class="stat-icon-box stat-icon-green">✓</div>
-                        <div class="stat-label">Выполнено задач</div>
-                        <div class="stat-value">${completed}</div>
-                        <div class="stat-subtext">Успешно завершены</div>
-                    </div>
-                    <div class="stat-card-v2">
-                        <div class="stat-icon-box stat-icon-yellow">📊</div>
-                        <div class="stat-label">Процент выполнения</div>
-                        <div class="stat-value">${rate}%</div>
-                        <div class="stat-subtext">От всех созданных задач</div>
-                    </div>
-                    <div class="stat-card-v2">
-                        <div class="stat-icon-box stat-icon-purple">🕒</div>
-                        <div class="stat-label">Среднее время выполнения</div>
-                        <div class="stat-value">—</div>
-                        <div class="stat-subtext">От создания до готовности</div>
-                    </div>
-                </div>
-
-                <div class="progress-section-v2">
-                    <div style="font-weight:700; font-size:0.85rem; letter-spacing:0.05em; color:var(--text-muted); text-transform:uppercase;">Обзор прогресса</div>
-                    <div class="progress-row">
-                        <div class="progress-labels">
-                            <span>Выполнено</span>
-                            <span style="color:#16a34a;">${completed} / ${total} (${rate}%)</span>
-                        </div>
-                        <div class="progress-bar-track">
-                            <div class="progress-bar-fill" style="width: ${rate}%; background:#16a34a;"></div>
-                        </div>
-                    </div>
-                    <div class="progress-row">
-                        <div class="progress-labels">
-                            <span>В работе</span>
-                            <span style="color:#d97706;">${inProgress} / ${total} (${inProgressRate}%)</span>
-                        </div>
-                        <div class="progress-bar-track">
-                            <div class="progress-bar-fill" style="width: ${inProgressRate}%; background:#d97706;"></div>
-                        </div>
-                    </div>
-                </div>
-                <div style="text-align:right; font-size:0.8rem; color:var(--text-muted);">Обновлено: ${new Date().toLocaleTimeString()}</div>
-            `;
-            pageContent.innerHTML = '';
-            pageContent.appendChild(wrap);
-        }
-
-        /* --- ACTIONS & MODAL --- */
         async function toggleTaskCompletion(id, completed) {
-            await fetchJson(`/tasks/${id}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ completed })
-            });
-            loadTasks();
+            try {
+                await fetchJson(`/tasks/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ completed })
+                });
+
+                if (completed) {
+                    taskCompletionTimes[id] = new Date().toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+                } else {
+                    delete taskCompletionTimes[id];
+                }
+
+                loadTasks();
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
         }
 
         async function deleteTask(id) {
             if (confirm('Удалить задачу?')) {
-                await fetchJson(`/tasks/${id}`, { method: 'DELETE' });
-                loadTasks();
+                try {
+                    await fetchJson(`/tasks/${id}`, { method: 'DELETE' });
+                    delete taskCompletionTimes[id];
+                    loadTasks();
+                } catch (error) {
+                    showMessage(error.message, 'error');
+                }
             }
         }
 
         async function deleteUser(id) {
-            if (confirm('Удалить пользователя?')) {
-                await fetchJson(`/users/${id}`, { method: 'DELETE' });
-                renderView();
+            if (confirm('Удалить пользователя? Это действие необратимо.')) {
+                try {
+                    await fetchJson(`/users/${id}`, { method: 'DELETE' });
+                    renderView();
+                } catch (error) {
+                    showMessage(error.message, 'error');
+                }
             }
         }
 
@@ -1093,7 +1498,7 @@
                     <label>Автор задачи</label>
                     <select id="task-author">
                         <option value="">Выберите автора</option>
-                        ${allUsers.map(u => `<option value="${u.id}">${u.full_name}</option>`).join('')}
+                        ${allUsers.map(u => `<option value="${u.id}">${escapeHTML(u.full_name)}</option>`).join('')}
                     </select>
                 </div>
                 <div style="display:flex; gap:10px; margin-top:20px;">
@@ -1123,19 +1528,121 @@
             openModal();
         }
 
+        function openEditTaskModal(taskId) {
+            const task = currentTasks.find(t => t.id === taskId);
+            if (!task) return showMessage('Задача не найдена', 'error');
+
+            modalTitle.textContent = 'Редактировать задачу';
+            modalContent.innerHTML = `
+                <div class="form-group">
+                    <label>Заголовок</label>
+                    <input type="text" id="task-title" value="${escapeHTML(task.title)}" />
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea id="task-description" rows="3">${escapeHTML(task.description || '')}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Статус</label>
+                    <select id="task-completed">
+                        <option value="false" ${!task.completed ? 'selected' : ''}>В работе</option>
+                        <option value="true" ${task.completed ? 'selected' : ''}>Завершено</option>
+                    </select>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <button class="button primary" onclick="submitEditTask(${task.id})">Сохранить</button>
+                    <button class="button secondary" onclick="closeModal()">Отмена</button>
+                </div>
+            `;
+            openModal();
+        }
+
+        function openEditUserModal(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (!user) return showMessage('Пользователь не найден', 'error');
+
+            modalTitle.textContent = 'Редактировать пользователя';
+            modalContent.innerHTML = `
+                <div class="form-group">
+                    <label>ФИО</label>
+                    <input type="text" id="user-name" value="${escapeHTML(user.full_name)}" />
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="text" id="user-phone" value="${escapeHTML(user.phone_number || '')}" />
+                </div>
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <button class="button primary" onclick="submitEditUser(${user.id})">Сохранить</button>
+                    <button class="button secondary" onclick="closeModal()">Отмена</button>
+                </div>
+            `;
+            openModal();
+        }
+
+        async function submitEditTask(id) {
+            const title = document.getElementById('task-title').value.trim();
+            const description = document.getElementById('task-description').value.trim();
+            const completed = document.getElementById('task-completed').value === 'true';
+
+            if (!title) return showMessage('Укажите заголовок', 'error');
+
+            try {
+                await fetchJson(`/tasks/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description: description || null, completed })
+                });
+
+                if (completed && !taskCompletionTimes[id]) {
+                    taskCompletionTimes[id] = new Date().toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+                } else if (!completed) {
+                    delete taskCompletionTimes[id];
+                }
+
+                closeModal();
+                loadTasks();
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        }
+
+        async function submitEditUser(id) {
+            const fullName = document.getElementById('user-name').value.trim();
+            const phoneNumber = document.getElementById('user-phone').value.trim();
+
+            if (!fullName) return showMessage('Введите ФИО', 'error');
+
+            try {
+                await fetchJson(`/users/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ full_name: fullName, phone_number: phoneNumber || null })
+                });
+                closeModal();
+                renderView();
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
+        }
+
         async function submitCreateTask() {
             const title = document.getElementById('task-title').value.trim();
             const description = document.getElementById('task-description').value.trim();
             const authorId = Number(document.getElementById('task-author').value);
             if (!title || !authorId) return showMessage('Укажите заголовок и автора', 'error');
 
-            await fetchJson('/tasks', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title, description: description || null, author_user_id: authorId })
-            });
-            closeModal();
-            loadTasks();
+            try {
+                await fetchJson('/tasks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description: description || null, author_user_id: authorId })
+                });
+                closeModal();
+                tasksOffset = 0;
+                loadTasks();
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
         }
 
         async function submitCreateUser() {
@@ -1143,13 +1650,17 @@
             const phoneNumber = document.getElementById('user-phone').value.trim();
             if (!fullName) return showMessage('Введите ФИО', 'error');
 
-            await fetchJson('/users', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ full_name: fullName, phone_number: phoneNumber || null })
-            });
-            closeModal();
-            renderView();
+            try {
+                await fetchJson('/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ full_name: fullName, phone_number: phoneNumber || null })
+                });
+                closeModal();
+                renderView();
+            } catch (error) {
+                showMessage(error.message, 'error');
+            }
         }
 
         function openModal() { modalOverlay.classList.add('open'); }
@@ -1161,4 +1672,4 @@
     </script>
 </body>
 
-</html> 
+</html>
