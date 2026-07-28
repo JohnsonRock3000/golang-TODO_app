@@ -22,6 +22,9 @@ import (
 	users_postgres_repository "github.com/JohnsonRock3000/golang-TODO_app/internal/features/users/repository/postgres"
 	user_service "github.com/JohnsonRock3000/golang-TODO_app/internal/features/users/service"
 	users_transport_http "github.com/JohnsonRock3000/golang-TODO_app/internal/features/users/transport/http"
+	web_fs_repository "github.com/JohnsonRock3000/golang-TODO_app/internal/features/web/repository/file_system"
+	web_service "github.com/JohnsonRock3000/golang-TODO_app/internal/features/web/service"
+	web_transport_http "github.com/JohnsonRock3000/golang-TODO_app/internal/features/web/transport/http"
 	"go.uber.org/zap"
 
 	_ "github.com/JohnsonRock3000/golang-TODO_app/docs"
@@ -76,6 +79,11 @@ func main() {
 	statisticsService := statistics_service.NewStatisticsService(statisticsRepository)
 	statisticsTransportHTTP := statistics_transport_http.NewStatisticsHTTPHendler(statisticsService)
 
+	logger.Debug("Initializing feature", zap.String("feature", "web"))
+	webRepository := web_fs_repository.NewWebRepository()
+	webService := web_service.NewWebService(webRepository)
+	webTransport := web_transport_http.NewWebHTTPhandler(webService)
+
 	logger.Debug("Initializing HTTP server")
 	httpServer := core_http_server.NewHTTPServer(
 		core_http_server.NewConfigMust(),
@@ -94,6 +102,7 @@ func main() {
 	httpServer.RegisterAPIRouters(apiVersionRouterv1)
 	httpServer.RegisterDefaultRoutes()
 	httpServer.RegisterSwagger()
+	httpServer.RegisterRoutes(webTransport.Routes()...)
 
 	if err := httpServer.Run(ctx); err != nil {
 		logger.Error("HTTP server run error", zap.Error(err))
