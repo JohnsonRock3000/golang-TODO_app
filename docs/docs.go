@@ -599,11 +599,11 @@ const docTemplate = `{
         "internal_features_tasks_transport_http.CreateTaskRequest": {
             "type": "object",
             "required": [
-                "autor_user_id",
+                "author_user_id",
                 "title"
             ],
             "properties": {
-                "autor_user_id": {
+                "author_user_id": {
                     "type": "integer",
                     "example": 5
                 },
@@ -624,7 +624,7 @@ const docTemplate = `{
         "internal_features_tasks_transport_http.CreateTaskResponse": {
             "type": "object",
             "properties": {
-                "autor_user_id": {
+                "author_user_id": {
                     "type": "integer",
                     "example": 5
                 },
@@ -661,7 +661,7 @@ const docTemplate = `{
         "internal_features_tasks_transport_http.GetTaskResponse": {
             "type": "object",
             "properties": {
-                "autor_user_id": {
+                "author_user_id": {
                     "type": "integer",
                     "example": 5
                 },
@@ -714,7 +714,7 @@ const docTemplate = `{
         "internal_features_tasks_transport_http.PatchUserResponse": {
             "type": "object",
             "properties": {
-                "autor_user_id": {
+                "author_user_id": {
                     "type": "integer",
                     "example": 5
                 },
@@ -751,7 +751,7 @@ const docTemplate = `{
         "internal_features_tasks_transport_http.TaskDTOResponse": {
             "type": "object",
             "properties": {
-                "autor_user_id": {
+                "author_user_id": {
                     "type": "integer",
                     "example": 5
                 },

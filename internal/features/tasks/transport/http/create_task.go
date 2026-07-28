@@ -12,7 +12,7 @@ import (
 type CreateTaskRequest struct {
 	Title       string  `json:"title" validate:"required,min=1,max=100"          example:"Домашка"`
 	Description *string `json:"description" validate:"omitempty,min=1,max=1000"  example:"Сделать матан до четверга"`
-	AutorUserID int     `json:"autor_user_id" validate:"required"                example:"5"`
+	AutorUserID int     `json:"author_user_id" validate:"required"                example:"5"`
 }
 
 type CreateTaskResponse TaskDTOResponse
